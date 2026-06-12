@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บัญชีแก๊ง</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d7dce2;
+      --text: #17202a;
+      --muted: #64748b;
+      --green: #c8f7d0;
+      --green-strong: #12823a;
+      --red: #ffd3d3;
+      --red-strong: #b42318;
+      --blue: #1d4ed8;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      font-size: 15px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      background: #111827;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: white;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: white;
+      color: #111827;
+    }
+
+    main {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+    }
+
+    .metric {
+      min-width: 168px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric b {
+      display: block;
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-status {
+      width: 100%;
+      margin: -4px 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .btn.danger {
+      color: var(--red-strong);
+    }
+
+    .sheet {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .scroll {
+      width: 100%;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 0;
+      height: 42px;
+      vertical-align: middle;
+      background: white;
+    }
+
+    th {
+      padding: 10px;
+      text-align: left;
+      background: #eef2f7;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td input,
+    td select,
+    .bank-form input,
+    .bank-form select {
+      width: 100%;
+      height: 100%;
+      min-height: 40px;
+      border: 0;
+      padding: 8px 10px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+
+    td input:focus,
+    td select:focus,
+    .bank-form input:focus,
+    .bank-form select:focus {
+      box-shadow: inset 0 0 0 2px var(--blue);
+    }
+
+    .money {
+      padding: 10px;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .weekly-cell.deposited,
+    .weekly-cell.deposited select {
+      background: var(--green);
+      color: var(--green-strong);
+      font-weight: 700;
+    }
+
+    .weekly-cell.not-deposited,
+    .weekly-cell.not-deposited select {
+      background: var(--red);
+      color: var(--red-strong);
+      font-weight: 700;
+    }
+
+    .row-tools {
+      width: 52px;
+      text-align: center;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line);
+      color: var(--red-strong);
+      background: #fff7f7;
+    }
+
+    .bank-top {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bank-form {
+      display: grid;
+      grid-template-columns: 140px minmax(180px, 1fr) minmax(180px, 1fr) 150px 110px;
+      gap: 1px;
+      overflow: hidden;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      background: white;
+      min-height: 44px;
+    }
+
+    .field.hidden {
+      display: none;
+    }
+
+    .ledger-title {
+      margin: 10px 0 8px;
+      font-size: 18px;
+    }
+
+    .type-deposit {
+      color: var(--green-strong);
+      font-weight: 700;
+    }
+
+    .type-withdraw {
+      color: var(--red-strong);
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 14px;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      .bank-top,
+      .bank-form {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>บัญชีแก๊ง</h1>
+      <nav class="tabs" aria-label="สลับชีต">
+        <button class="tab active" data-page="membersPage">รายชื่อ</button>
+        <button class="tab" data-page="bankPage">เงินฝาก</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="membersPage" class="page active">
+        <div class="toolbar">
+          <div class="summary">
+            <div class="metric">จำนวนรายชื่อ <b id="memberCount">0</b></div>
+            <div class="metric">ยอดรวมเงินแก๊ง <b id="memberTotal">0 บาท</b></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="addMember">+ เพิ่มแถว</button>
+            <button class="btn" id="setupSync" hidden>ตั้งค่าลิงก์ชีต</button>
+            <button class="btn" id="loadSheet" hidden>โหลดจาก Google Sheet</button>
+            <button class="btn" id="syncSheet" hidden>ส่งไป Google Sheet</button>
+            <button class="btn" id="exportData">ส่งออกข้อมูล</button>
+            <button class="btn danger" id="clearAll">ล้างทั้งหมด</button>
+          </div>
+        </div>
+        <div class="sync-status" id="syncStatus">ยังไม่ได้ตั้งค่าลิงก์ Google Sheet</div>
+
+        <div class="sheet">
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 110px;">ตำแหน่ง</th>
+                  <th style="width: 180px;">ชื่อ</th>
+                  <th style="width: 150px;">เบอร์โทร</th>
+                  <th style="width: 160px;">ช่วงเวลาเข้า</th>
+                  <th style="width: 160px;">เงินฝาก</th>
+                  <th style="width: 170px;">ฝากรายสัปดาห์</th>
+                  <th style="width: 170px;">จับคู่กับ</th>
+                  <th>หมายเหตุ</th>
+                  <th style="width: 52px;"></th>
+                </tr>
+              </thead>
+              <tbody id="memberRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="bankPage" class="page">
+        <div class="bank-top">
+          <div class="metric">ยอดรวมเงินแก๊ง <b id="bankTotal">0 บาท</b></div>
+          <div class="metric">ยอดฝากทั้งหมด <b id="depositTotal">0 บาท</b></div>
+          <div class="metric">ยอดถอนทั้งหมด <b id="withdrawTotal">0 บาท</b></div>
+        </div>
+
+        <div class="bank-form" aria-label="ฟอร์มทำรายการ">
+          <div class="field">
+            <select id="txType">
+              <option value="deposit">ฝาก</option>
+              <option value="withdraw">ถอน</option>
+            </select>
+          </div>
+          <div class="field" id="nameField">
+            <input id="txName" list="nameList" placeholder="ชื่อ">
+            <datalist id="nameList"></datalist>
+          </div>
+          <div class="field hidden" id="reasonField">
+            <input id="txReason" placeholder="เหตุผล">
+          </div>
+          <div class="field">
+            <input id="txAmount" type="number" min="0" step="1" placeholder="จำนวนเงิน">
+          </div>
+          <button class="btn primary" id="submitTx">ตกลง</button>
+        </div>
+
+        <h2 class="ledger-title">รายการเดินบัญชี</h2>
+        <div class="sheet">
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 180px;">ชื่อ / เหตุผล</th>
+                  <th style="width: 120px;">ถอน/ฝาก</th>
+                  <th style="width: 140px;">จำนวนเงิน</th>
+                  <th style="width: 200px;">วันที่</th>
+                  <th style="width: 52px;"></th>
+                </tr>
+              </thead>
+              <tbody id="ledgerRows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="emptyLedger">ยังไม่มีรายการ</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = "gang-bank-v1";
+    const syncUrlKey = "gang-bank-sync-url";
+    const syncDirtyKey = "gang-bank-sync-dirty";
+    const defaultSyncUrl = "https://script.google.com/macros/s/AKfycbx574GD21K_DspoSxAEKjkTbNS_uw7Bt5rTIMY3qPZYFF6hKatpJGCbXm8b1Eb1dh-aHg/exec";
+    const syncPollMs = 3000;
+    const autoPushDelayMs = 900;
+    const pushVerifyDelayMs = 900;
+    const retryPushDelayMs = 1800;
+    const pullAfterEditDelayMs = 6500;
+    const pullAfterPushDelayMs = 2500;
+    const money = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 0 });
+
+    const state = loadState();
+    let googleScriptUrl = getInitialSyncUrl();
+    let lastSyncedHash = "";
+    let isPulling = false;
+    let isPushing = false;
+    let hasUnsyncedChanges = false;
+    let pendingPush = false;
+    let changedThisSession = false;
+    let readyToPush = false;
+    let lastLocalChangeAt = 0;
+    let needsPullAfterPush = false;
+    let blockPullUntil = 0;
+    let interactionPullTimer = null;
+    let syncTimer = null;
+    let autoPushTimer = null;
+    const els = {
+      memberRows: document.querySelector("#memberRows"),
+      ledgerRows: document.querySelector("#ledgerRows"),
+      emptyLedger: document.querySelector("#emptyLedger"),
+      memberCount: document.querySelector("#memberCount"),
+      memberTotal: document.querySelector("#memberTotal"),
+      bankTotal: document.querySelector("#bankTotal"),
+      depositTotal: document.querySelector("#depositTotal"),
+      withdrawTotal: document.querySelector("#withdrawTotal"),
+      nameList: document.querySelector("#nameList"),
+      txType: document.querySelector("#txType"),
+      txName: document.querySelector("#txName"),
+      txReason: document.querySelector("#txReason"),
+      txAmount: document.querySelector("#txAmount"),
+      nameField: document.querySelector("#nameField"),
+      reasonField: document.querySelector("#reasonField"),
+      syncStatus: document.querySelector("#syncStatus")
+    };
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
+        tab.classList.add("active");
+        document.querySelector("#" + tab.dataset.page).classList.add("active");
+      });
+    });
+
+    document.querySelector("#addMember").addEventListener("click", () => {
+      state.members.push({
+        id: crypto.randomUUID(),
+        position: "",
+        name: "",
+        time: "",
+        weekly: "ยังไม่ฝาก",
+        pair: "",
+        note: ""
+      });
+      saveAndRender();
+    });
+
+    document.querySelector("#clearAll").addEventListener("click", () => {
+      if (!confirm("ล้างข้อมูลรายชื่อและรายการเดินบัญชีทั้งหมด?")) return;
+      state.members = [];
+      state.transactions = [];
+      saveAndRender();
+    });
+
+    document.querySelector("#setupSync").addEventListener("click", () => {
+      const url = prompt("วางลิงก์ Web app จาก Google Apps Script", googleScriptUrl);
+      if (url === null) return;
+      googleScriptUrl = url.trim();
+      localStorage.setItem(syncUrlKey, googleScriptUrl);
+      renderSyncStatus();
+      if (googleScriptUrl) {
+        startAutoSync();
+        if (hasUnsyncedChanges) {
+          syncToGoogleSheet(false);
+        } else {
+          syncFromGoogleSheet(false, true);
+        }
+      }
+    });
+
+    document.querySelector("#loadSheet").addEventListener("click", () => syncFromGoogleSheet(false, true));
+    document.querySelector("#syncSheet").addEventListener("click", () => syncToGoogleSheet(false));
+
+    document.querySelector("#exportData").addEventListener("click", () => {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "gang-bank-data.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    els.txType.addEventListener("change", renderFormMode);
+    document.querySelector("#submitTx").addEventListener("click", submitTransaction);
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && Array.isArray(saved.members) && Array.isArray(saved.transactions)) return saved;
+      } catch (error) {
+        console.warn(error);
+      }
+
+      return {
+        members: [
+          { id: crypto.randomUUID(), position: "ท็อป", name: "ตาท็อป", phone: "", time: "", weekly: "ยังไม่ฝาก", pair: "", note: "" },
+          { id: crypto.randomUUID(), position: "รถ", name: "ไปรถ", phone: "", time: "", weekly: "ยังไม่ฝาก", pair: "", note: "" }
+        ],
+        transactions: []
+      };
+    }
+
+    function saveAndRender() {
+      saveLocal();
+      markReadyToPush();
+      render();
+      queueAutoSync();
+    }
+
+    function saveLocal() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      localStorage.setItem(syncDirtyKey, "1");
+      hasUnsyncedChanges = true;
+      changedThisSession = true;
+      lastLocalChangeAt = Date.now();
+      blockPullUntil = lastLocalChangeAt + pullAfterEditDelayMs;
+    }
+
+    function render() {
+      renderMembers();
+      renderLedger();
+      renderSummary();
+      renderFormMode();
+      renderNameList();
+    }
+
+    function renderMembers() {
+      els.memberRows.innerHTML = "";
+      const balances = getBalances();
+
+      state.members.forEach((member) => {
+        const tr = document.createElement("tr");
+        const statusClass = member.weekly === "ฝากแล้ว" ? "deposited" : "not-deposited";
+        tr.innerHTML = `
+          <td><input data-id="${member.id}" data-field="position" value="${escapeAttr(member.position)}"></td>
+          <td><input data-id="${member.id}" data-field="name" value="${escapeAttr(member.name)}" placeholder="ชื่อ"></td>
+          <td><input type="tel" inputmode="tel" data-id="${member.id}" data-field="phone" value="${escapeAttr(member.phone)}" placeholder="เบอร์โทร"></td>
+          <td><input type="text" inputmode="text" data-id="${member.id}" data-field="time" value="${escapeAttr(member.time)}" placeholder="เช่น 23:00 หรือ 21:00-01:00"></td>
+          <td class="money">${formatBaht(balances[member.name] || 0)}</td>
+          <td class="weekly-cell ${statusClass}">
+            <select data-id="${member.id}" data-field="weekly">
+              <option ${member.weekly === "ฝากแล้ว" ? "selected" : ""}>ฝากแล้ว</option>
+              <option ${member.weekly === "ยังไม่ฝาก" ? "selected" : ""}>ยังไม่ฝาก</option>
+            </select>
+          </td>
+          <td><input data-id="${member.id}" data-field="pair" value="${escapeAttr(member.pair)}" placeholder="จับคู่กับ"></td>
+          <td><input data-id="${member.id}" data-field="note" value="${escapeAttr(member.note)}" placeholder="หมายเหตุ"></td>
+          <td class="row-tools"><button class="icon-btn" title="ลบแถว" data-delete-member="${member.id}">×</button></td>
+        `;
+        els.memberRows.appendChild(tr);
+      });
+
+      els.memberRows.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("input", (event) => updateMember(event, false, false));
+        input.addEventListener("change", (event) => updateMember(event, true, true));
+        input.addEventListener("blur", (event) => updateMember(event, false, true));
+      });
+
+      els.memberRows.querySelectorAll("select").forEach((select) => {
+        select.addEventListener("change", (event) => updateMember(event, true, true));
+      });
+
+      els.memberRows.querySelectorAll("[data-delete-member]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!confirm("ลบรายชื่อนี้ออกจากแก๊ง? ยอดเงินและประวัติรายการจะยังอยู่")) return;
+          state.members = state.members.filter((member) => member.id !== button.dataset.deleteMember);
+          saveAndRender();
+        });
+      });
+    }
+
+    function updateMember(event, shouldRender, shouldSync) {
+      const member = state.members.find((item) => item.id === event.target.dataset.id);
+      if (!member) return;
+      member[event.target.dataset.field] = event.target.value;
+      saveLocal();
+      if (shouldSync) {
+        markReadyToPush();
+        queueAutoSync();
+      } else {
+        renderSyncStatus("แก้ไขอยู่ รอออกจากช่องแล้วจะส่งไป Google Sheet");
+      }
+      if (shouldRender) {
+        render();
+      }
+    }
+
+    function renderLedger() {
+      els.ledgerRows.innerHTML = "";
+      els.emptyLedger.style.display = state.transactions.length ? "none" : "block";
+
+      state.transactions.forEach((tx, index) => {
+        const tr = document.createElement("tr");
+        const isDeposit = tx.type === "deposit";
+        const label = isDeposit ? "ฝาก" : "ถอน";
+        const who = isDeposit ? tx.name : tx.reason;
+        tr.innerHTML = `
+          <td>${escapeHtml(who)}</td>
+          <td class="${isDeposit ? "type-deposit" : "type-withdraw"}">${label}</td>
+          <td class="money">${formatBaht(tx.amount)}</td>
+          <td>${escapeHtml(tx.date)}</td>
+          <td class="row-tools"><button class="icon-btn" title="ลบรายการ" data-delete-tx="${tx.id}">×</button></td>
+        `;
+        els.ledgerRows.appendChild(tr);
+      });
+
+      els.ledgerRows.querySelectorAll("[data-delete-tx]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.transactions = state.transactions.filter((tx) => tx.id !== button.dataset.deleteTx);
+          saveAndRender();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const deposits = state.transactions
+        .filter((tx) => tx.type === "deposit")
+        .reduce((sum, tx) => sum + tx.amount, 0);
+      const withdraws = state.transactions
+        .filter((tx) => tx.type === "withdraw")
+        .reduce((sum, tx) => sum + tx.amount, 0);
+      const total = deposits - withdraws;
+      const count = state.members.filter((member) => member.name.trim()).length;
+
+      els.memberCount.textContent = count;
+      els.memberTotal.textContent = formatBaht(total);
+      els.bankTotal.textContent = formatBaht(total);
+      els.depositTotal.textContent = formatBaht(deposits);
+      els.withdrawTotal.textContent = formatBaht(withdraws);
+      renderSyncStatus();
+    }
+
+    function renderNameList() {
+      els.nameList.innerHTML = "";
+      state.members
+        .map((member) => member.name.trim())
+        .filter(Boolean)
+        .forEach((name) => {
+          const option = document.createElement("option");
+          option.value = name;
+          els.nameList.appendChild(option);
+        });
+    }
+
+    function renderFormMode() {
+      const isDeposit = els.txType.value === "deposit";
+      els.nameField.classList.toggle("hidden", !isDeposit);
+      els.reasonField.classList.toggle("hidden", isDeposit);
+      els.txName.required = isDeposit;
+      els.txReason.required = !isDeposit;
+    }
+
+    function submitTransaction() {
+      const type = els.txType.value;
+      const amount = Number(els.txAmount.value);
+      const name = els.txName.value.trim();
+      const reason = els.txReason.value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("ใส่จำนวนเงินก่อน");
+        els.txAmount.focus();
+        return;
+      }
+
+      if (type === "deposit" && !name) {
+        alert("ใส่ชื่อก่อน");
+        els.txName.focus();
+        return;
+      }
+
+      if (type === "withdraw" && !reason) {
+        alert("ใส่เหตุผลก่อน");
+        els.txReason.focus();
+        return;
+      }
+
+      state.transactions.unshift({
+        id: crypto.randomUUID(),
+        type,
+        name,
+        reason,
+        amount,
+        date: formatDate(new Date())
+      });
+
+      els.txName.value = "";
+      els.txReason.value = "";
+      els.txAmount.value = "";
+      saveAndRender();
+    }
+
+    function getBalances() {
+      return state.transactions.reduce((balances, tx) => {
+        if (tx.type !== "deposit" || !tx.name) return balances;
+        balances[tx.name] = (balances[tx.name] || 0) + tx.amount;
+        return balances;
+      }, {});
+    }
+
+    function formatDate(date) {
+      return date.toLocaleString("th-TH", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatBaht(value) {
+      return `${money.format(value)} บาท`;
+    }
+
+    function renderSyncStatus(text) {
+      if (text) {
+        els.syncStatus.textContent = text;
+        return;
+      }
+      els.syncStatus.textContent = googleScriptUrl
+        ? hasUnsyncedChanges
+          ? "มีข้อมูลใหม่ กำลังรอส่งไป Google Sheet อัตโนมัติ"
+          : "ซิงก์อัตโนมัติกับ Google Sheet แล้ว"
+        : "ยังไม่ได้ตั้งค่าลิงก์ Google Sheet";
+    }
+
+    function syncFromGoogleSheet(silent, forceRender) {
+      if (!googleScriptUrl) {
+        if (!silent) alert("กดตั้งค่าลิงก์ชีตก่อน แล้ววางลิงก์ Web app จาก Google Apps Script");
+        renderSyncStatus();
+        return Promise.resolve(false);
+      }
+
+      if (isPulling || isPushing || (!forceRender && (hasUnsyncedChanges || Date.now() < blockPullUntil))) {
+        return Promise.resolve(false);
+      }
+      isPulling = true;
+      if (!silent) renderSyncStatus("กำลังโหลดข้อมูลจาก Google Sheet...");
+
+      return loadJsonp(googleScriptUrl, { action: "load" })
+        .then((result) => {
+          const data = result && result.data;
+          if (!data || !Array.isArray(data.members) || !Array.isArray(data.transactions)) {
+            throw new Error("รูปแบบข้อมูลจากชีตไม่ถูกต้อง");
+          }
+
+          const nextHash = hashState(data);
+          if (!forceRender && hasLocalData(state) && !hasRemoteData(data)) {
+            localStorage.setItem(syncDirtyKey, "1");
+            hasUnsyncedChanges = true;
+            blockPullUntil = Date.now() + pullAfterEditDelayMs;
+            renderSyncStatus("Google Sheet ยังว่างอยู่ เก็บข้อมูลในเครื่องไว้และกำลังส่งขึ้นชีต...");
+            queueAutoSync(0);
+            return false;
+          }
+
+          if (forceRender || nextHash !== lastSyncedHash) {
+            state.members = data.members;
+            state.transactions = data.transactions;
+            saveCleanLocal(data);
+            render();
+          }
+
+          renderSyncStatus("ข้อมูลซิงก์กับ Google Sheet แล้ว");
+          return true;
+        })
+        .catch((error) => {
+          console.warn(error);
+          renderSyncStatus("โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ ตรวจลิงก์ Web app หรือ Deploy ใหม่");
+          if (!silent) alert("โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ ตรวจลิงก์ Web app หรือ Deploy ใหม่");
+          return false;
+        })
+        .finally(() => {
+          isPulling = false;
+        });
+    }
+
+    function syncToGoogleSheet(silent) {
+      if (!googleScriptUrl) {
+        if (!silent) alert("กดตั้งค่าลิงก์ชีตก่อน แล้ววางลิงก์ Web app จาก Google Apps Script");
+        renderSyncStatus();
+        return;
+      }
+
+      if (!changedThisSession || !readyToPush) {
+        renderSyncStatus("โหมดดูข้อมูล: จะไม่ส่งข้อมูลเก่าขึ้น Google Sheet จนกว่าจะมีการแก้ไข");
+        return;
+      }
+
+      if (isPushing) {
+        pendingPush = true;
+        return;
+      }
+      isPushing = true;
+      pendingPush = false;
+      blockPullUntil = Date.now() + pullAfterEditDelayMs;
+      const pushedHash = hashState(state);
+      const payload = JSON.stringify({
+        action: "syncAll",
+        members: state.members,
+        transactions: state.transactions
+      });
+      renderSyncStatus("กำลังส่งข้อมูลไป Google Sheet...");
+      const changeStartedAt = lastLocalChangeAt;
+      fetch(googleScriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: payload
+      })
+        .then(() => wait(pushVerifyDelayMs))
+        .then(() => loadJsonp(googleScriptUrl, { action: "load" }))
+        .then((result) => {
+          const data = result && result.data;
+          if (!data || !Array.isArray(data.members) || !Array.isArray(data.transactions)) {
+            throw new Error("ตรวจข้อมูลหลังส่งไม่สำเร็จ");
+          }
+
+          if (hashState(data) !== pushedHash) {
+            throw new Error("Google Sheet ยังไม่ตรงกับข้อมูลล่าสุด");
+          }
+
+          lastSyncedHash = pushedHash;
+          hasUnsyncedChanges = lastLocalChangeAt !== changeStartedAt || hashState(state) !== pushedHash;
+          if (hasUnsyncedChanges) {
+            localStorage.setItem(syncDirtyKey, "1");
+            changedThisSession = true;
+            readyToPush = true;
+            blockPullUntil = Date.now() + pullAfterEditDelayMs;
+          } else {
+            localStorage.removeItem(syncDirtyKey);
+            changedThisSession = false;
+            readyToPush = false;
+            blockPullUntil = Date.now() + pullAfterPushDelayMs;
+            needsPullAfterPush = true;
+          }
+          renderSyncStatus(hasUnsyncedChanges ? "กำลังส่งข้อมูลใหม่ต่อ..." : "ส่งข้อมูลไป Google Sheet แล้ว");
+        })
+        .catch((error) => {
+          console.warn(error);
+          localStorage.setItem(syncDirtyKey, "1");
+          hasUnsyncedChanges = true;
+          readyToPush = true;
+          blockPullUntil = Date.now() + pullAfterEditDelayMs;
+          renderSyncStatus("ส่งข้อมูลยังไม่สำเร็จ โปรแกรมเก็บข้อมูลไว้และจะลองส่งใหม่");
+          if (!silent) alert("ส่งข้อมูลไม่สำเร็จ ตรวจลิงก์ Web app อีกครั้ง");
+        })
+        .finally(() => {
+          isPushing = false;
+          if (pendingPush || hasUnsyncedChanges) {
+            queueAutoSync(retryPushDelayMs);
+          } else if (needsPullAfterPush) {
+            needsPullAfterPush = false;
+            syncFromGoogleSheet(true, true);
+          }
+        });
+    }
+
+    function queueAutoSync(delay = autoPushDelayMs) {
+      if (!googleScriptUrl) {
+        renderSyncStatus();
+        return;
+      }
+      if (!readyToPush) return;
+      if (autoPushTimer) window.clearTimeout(autoPushTimer);
+      renderSyncStatus();
+      autoPushTimer = window.setTimeout(() => syncToGoogleSheet(true), delay);
+    }
+
+    function saveCleanLocal(value) {
+      localStorage.setItem(storageKey, JSON.stringify(value));
+      localStorage.removeItem(syncDirtyKey);
+      lastSyncedHash = hashState(value);
+      hasUnsyncedChanges = false;
+      changedThisSession = false;
+      readyToPush = false;
+      blockPullUntil = 0;
+    }
+
+    function markReadyToPush() {
+      readyToPush = true;
+      blockPullUntil = Date.now() + pullAfterEditDelayMs;
+    }
+
+    function loadJsonp(url, params) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `gangBankSync_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement("script");
+        const timeout = window.setTimeout(() => {
+          cleanup();
+          reject(new Error("หมดเวลาโหลดข้อมูล"));
+        }, 15000);
+
+        function cleanup() {
+          window.clearTimeout(timeout);
+          delete window[callbackName];
+          script.remove();
+        }
+
+        window[callbackName] = (value) => {
+          cleanup();
+          resolve(value);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("โหลดลิงก์ไม่ได้"));
+        };
+
+        const syncUrl = new URL(url);
+        Object.entries({ ...params, callback: callbackName }).forEach(([key, value]) => {
+          syncUrl.searchParams.set(key, value);
+        });
+        script.src = syncUrl.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    function getInitialSyncUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("sync") || params.get("sheet");
+      const saved = localStorage.getItem(syncUrlKey) || "";
+      const url = fromUrl || defaultSyncUrl || saved;
+      if (url) localStorage.setItem(syncUrlKey, url);
+      return url;
+    }
+
+    function startAutoSync() {
+      if (syncTimer) window.clearInterval(syncTimer);
+      syncTimer = window.setInterval(() => {
+        if (readyToPush && (changedThisSession || hasUnsyncedChanges)) {
+          syncToGoogleSheet(true);
+        }
+      }, syncPollMs);
+      ["pointerdown", "touchstart", "mousedown"].forEach((eventName) => {
+        window.addEventListener(eventName, requestInteractionPull, { passive: true });
+      });
+    }
+
+    function requestInteractionPull(event) {
+      if (isEditableTarget(event.target)) return;
+      if (!googleScriptUrl || isPushing || changedThisSession || hasUnsyncedChanges || readyToPush) return;
+      if (interactionPullTimer) window.clearTimeout(interactionPullTimer);
+      interactionPullTimer = window.setTimeout(() => syncFromGoogleSheet(true, false), 250);
+    }
+
+    function isEditableTarget(target) {
+      return Boolean(target && target.closest("input, select, textarea, button, [contenteditable='true']"));
+    }
+
+    function hashState(value) {
+      return JSON.stringify({
+        members: value.members || [],
+        transactions: value.transactions || []
+      });
+    }
+
+    function hasLocalData(value) {
+      return hasRemoteData(value);
+    }
+
+    function hasRemoteData(value) {
+      return (value.members || []).some((member) =>
+        Object.entries(member)
+          .filter(([key]) => key !== "id")
+          .some(([, item]) => String(item || "").trim())
+      ) || (value.transactions || []).length > 0;
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    render();
+    lastSyncedHash = hashState(state);
+    if (googleScriptUrl) {
+      startAutoSync();
+      renderSyncStatus();
+    }
+  </script>
+</body>
+</html>
